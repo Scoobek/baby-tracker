@@ -1,0 +1,30 @@
+import { Tabs } from 'expo-router';
+import { Text } from 'react-native';
+
+export default function TabsLayout() {
+  return (
+    <Tabs screenOptions={{ headerShown: false }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Dziś',
+          tabBarIcon: () => <Text style={{ fontSize: 20 }}>🏠</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: 'Historia',
+          tabBarIcon: () => <Text style={{ fontSize: 20 }}>📅</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="stats"
+        options={{
+          title: 'Statystyki',
+          tabBarIcon: () => <Text style={{ fontSize: 20 }}>📊</Text>,
+        }}
+      />
+    </Tabs>
+  );
+}
