@@ -1,7 +1,8 @@
 {
   "expo": {
-    "name": "baby-tracker",
-    "slug": "baby-tracker",
+    "name": "BabyTracker",
+    "slug": "babytracker",
+    "scheme": "babytracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,10 +12,11 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "ios": {
-      "supportsTablet": true
-    },
+    "platforms": [
+      "android"
+    ],
     "android": {
+      "package": "com.scoobek.babytracker",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -23,8 +25,15 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      "expo-router",
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Aplikacja potrzebuje mikrofonu do nagrywania notatek głosowych."
+        }
+      ],
+      "expo-sqlite"
+    ]
   }
 }
