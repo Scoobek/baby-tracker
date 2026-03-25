@@ -52,7 +52,7 @@ export default function HomeScreen() {
       if (!uri) throw new Error('Brak URI nagrania');
 
       const base64 = await FileSystem.readAsStringAsync(uri, {
-        encoding: FileSystem.EncodingType.Base64,
+        encoding: 'base64',
       });
 
       const parsed = await parseVoiceNote(base64, 'audio/m4a');
