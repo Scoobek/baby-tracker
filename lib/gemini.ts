@@ -62,6 +62,9 @@ export async function parseVoiceNote(audioBase64: string, mimeType: string): Pro
 Analizujesz nagrania głosowe i zwracasz dane w JSON.
 Możliwe kategorie i ich pola:
 - feeding: { type: "breast" | "formula", amount_ml?: number, breast_side?: "left" | "right" | "both" }
+  type="breast" + breast_side = karmienie piersią bezpośrednio (np. "pierś lewa", "prawa pierś")
+  type="breast" bez breast_side = karmienie butelką z odciągniętym mlekiem matki (np. "butelka mleko matki", "butelka z mlekiem")
+  type="formula" = karmienie butelką z mlekiem modyfikowanym (np. "mieszanka", "mleko modyfikowane", "formuła")
 - pumping: { amount_ml: number, breast_side?: "left" | "right" | "both" }
 - sleep: { action: "start" | "end" }
   Przykłady action="start": "zasnął", "śpi", "zasypia", "położyłam spać", "idzie spać"
