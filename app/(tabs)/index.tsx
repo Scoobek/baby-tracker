@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 
-import { BabyEvent, getEventsToday, deleteEvent } from '../../lib/events';
+import { BabyEvent, getEventsToday, deleteEvent, insertEvent } from '../../lib/events';
 import EventCard from '../../components/EventCard';
 import Toast from '../../components/Toast';
 import { useRecording } from '../../hooks/useRecording';
@@ -20,9 +20,28 @@ export default function HomeScreen() {
 
   useFocusEffect(loadEvents);
 
+  const handleParsed = useCallback((event: BabyEvent) => {
+    if (event.category === 'vitamin_d3') {
+      const alreadyGiven = getEventsToday().some(e => e.category === 'vitamin_d3');
+      if (alreadyGiven) {
+        Alert.alert(
+          'Witamina D3 już podana',
+          'Witamina D3 została już podana dzisiaj. Czy mimo to chcesz podać?',
+          [
+            { text: 'Nie', style: 'cancel' },
+            { text: 'Tak', onPress: () => { insertEvent(event.category, event.data, event.raw_text ?? undefined); loadEvents(); } },
+          ]
+        );
+        return;
+      }
+    }
+    insertEvent(event.category, event.data, event.raw_text ?? undefined);
+    loadEvents();
+  }, [loadEvents]);
+
   const { isRecording, isProcessing, start, stop } = useRecording({
-    onSuccess: loadEvents,
     onError: toast.show,
+    onParsed: handleParsed,
   });
 
   function handleEdit(id: string) {

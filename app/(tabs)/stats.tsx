@@ -38,6 +38,11 @@ export default function StatsScreen() {
           value={String(s.diaperPee + s.diaperPoop)}
           sub={`💧${s.diaperPee} 💩${s.diaperPoop}`}
         />
+        <StatCard
+          icon="☀️"
+          label="Witamina D3"
+          value={`${Math.min(s.vitaminD3Count, 1)}/1`}
+        />
       </ScrollView>
     </SafeAreaView>
   );

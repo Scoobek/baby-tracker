@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { getDb } from './db';
 import { getDeviceId } from './device';
 
-export type EventCategory = 'feeding' | 'pumping' | 'sleep' | 'diaper';
+export type EventCategory = 'feeding' | 'pumping' | 'sleep' | 'diaper' | 'vitamin_d3';
 
 export interface BabyEvent {
   id: string;

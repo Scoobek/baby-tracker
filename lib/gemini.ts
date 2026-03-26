@@ -70,6 +70,8 @@ Możliwe kategorie i ich pola:
   Przykłady action="start": "zasnął", "śpi", "zasypia", "położyłam spać", "idzie spać"
   Przykłady action="end": "wstał", "obudził się", "nie śpi", "wstała", "obudziła się", "wstaje", "zbudził się"
 - diaper: { type: "pee" | "poop" | "both" }
+- vitamin_d3: {}
+  Przykłady: "witamina D3", "witamina D", "krople witaminowe", "dawka witaminy"
 Odpowiadasz TYLKO czystym JSON: { "category": "...", "raw_text": "transkrypcja", "data": { ... } }`,
       }],
     },

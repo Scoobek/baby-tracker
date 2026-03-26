@@ -9,6 +9,7 @@ export interface DailySummary {
   sleepMinutes: number;
   diaperPee: number;
   diaperPoop: number;
+  vitaminD3Count: number;
 }
 
 export const EMPTY_SUMMARY: DailySummary = {
@@ -20,6 +21,7 @@ export const EMPTY_SUMMARY: DailySummary = {
   sleepMinutes: 0,
   diaperPee: 0,
   diaperPoop: 0,
+  vitaminD3Count: 0,
 };
 
 export function computeSummary(events: BabyEvent[]): DailySummary {
@@ -52,6 +54,8 @@ export function computeSummary(events: BabyEvent[]): DailySummary {
       if (e.data.type === 'pee') summary.diaperPee++;
       else if (e.data.type === 'poop') summary.diaperPoop++;
       else { summary.diaperPee++; summary.diaperPoop++; }
+    } else if (e.category === 'vitamin_d3') {
+      summary.vitaminD3Count++;
     }
   }
 

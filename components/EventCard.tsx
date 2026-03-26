@@ -6,6 +6,7 @@ const CATEGORY_LABEL: Record<EventCategory, string> = {
   pumping: '🥛 Odciąganie',
   sleep: '😴 Sen',
   diaper: '👶 Pielucha',
+  vitamin_d3: '☀️ Witamina D3',
 };
 
 function formatTime(iso: string): string {
@@ -41,6 +42,8 @@ function formatDetails(event: BabyEvent): string {
       return d.action === 'start' ? 'zasnął' : 'obudził się';
     case 'diaper':
       return d.type === 'pee' ? 'siusiu' : d.type === 'poop' ? 'kupka' : 'siusiu + kupka';
+    case 'vitamin_d3':
+      return 'dawka podana';
   }
 }
 
