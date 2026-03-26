@@ -90,7 +90,9 @@ export default function StatsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.header}>Dziś</Text>
+      <Text style={styles.header}>
+        {new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })}
+      </Text>
       <ScrollView contentContainerStyle={styles.grid}>
         <StatCard
           icon="🍼"
@@ -130,6 +132,7 @@ const styles = StyleSheet.create({
     color: '#222',
     padding: 16,
     paddingBottom: 8,
+    textTransform: 'capitalize',
   },
   grid: {
     flexDirection: 'row',
