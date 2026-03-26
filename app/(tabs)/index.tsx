@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Audio } from 'expo-av';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 
 import { BabyEvent, getEventsToday, deleteEvent } from '../../lib/events';
 import { parseVoiceNote } from '../../lib/gemini';
