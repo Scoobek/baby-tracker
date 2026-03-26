@@ -1,5 +1,4 @@
-import { useState, useCallback } from 'react';
-import { Alert } from 'react-native';
+import { useState, useCallback, useRef } from 'react';
 import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system/legacy';
 
@@ -15,7 +14,7 @@ interface UseRecordingOptions {
 
 export function useRecording({ onSuccess, onError }: UseRecordingOptions) {
   const [state, setState] = useState<RecordingState>('idle');
-  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const recordingRef = useRef<Audio.Recording | null>(null);
 
   const start = useCallback(async () => {
     const { granted } = await Audio.requestPermissionsAsync();
@@ -24,28 +23,29 @@ export function useRecording({ onSuccess, onError }: UseRecordingOptions) {
       return;
     }
 
-    if (recording) {
-      try { await recording.stopAndUnloadAsync(); } catch {}
-      setRecording(null);
+    if (recordingRef.current) {
+      try { await recordingRef.current.stopAndUnloadAsync(); } catch {}
+      recordingRef.current = null;
     }
 
     await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
     const { recording: newRecording } = await Audio.Recording.createAsync(
       Audio.RecordingOptionsPresets.HIGH_QUALITY
     );
-    setRecording(newRecording);
+    recordingRef.current = newRecording;
     setState('recording');
-  }, [recording, onError]);
+  }, [onError]);
 
   const stop = useCallback(async () => {
-    if (!recording) return;
+    const current = recordingRef.current;
+    if (!current) return;
     setState('processing');
 
     try {
-      await recording.stopAndUnloadAsync();
+      await current.stopAndUnloadAsync();
       await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
 
-      const uri = recording.getURI();
+      const uri = current.getURI();
       if (!uri) throw new Error('Brak URI nagrania');
 
       const base64 = await FileSystem.readAsStringAsync(uri, { encoding: 'base64' });
@@ -55,10 +55,10 @@ export function useRecording({ onSuccess, onError }: UseRecordingOptions) {
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Nieznany błąd');
     } finally {
-      setRecording(null);
+      recordingRef.current = null;
       setState('idle');
     }
-  }, [recording, onSuccess, onError]);
+  }, [onSuccess, onError]);
 
   return {
     recordingState: state,
