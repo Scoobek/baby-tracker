@@ -14,33 +14,56 @@ interface UseRecordingOptions {
   onParsed?: (event: BabyEvent) => void;
 }
 
+const MIN_PRESS_MS = 500;
+
 export function useRecording({ onSuccess, onError, onParsed }: UseRecordingOptions) {
   const [state, setState] = useState<RecordingState>('idle');
   const recordingRef = useRef<Audio.Recording | null>(null);
+  const startingPromiseRef = useRef<Promise<void> | null>(null);
+  const startedAtRef = useRef<number>(0);
 
   const start = useCallback(async () => {
-    const { granted } = await Audio.requestPermissionsAsync();
-    if (!granted) {
-      onError('Aplikacja potrzebuje dostępu do mikrofonu.');
-      return;
-    }
+    if (startingPromiseRef.current) return;
 
-    if (recordingRef.current) {
-      try { await recordingRef.current.stopAndUnloadAsync(); } catch {}
-      recordingRef.current = null;
-    }
+    const promise = (async () => {
+      const { granted } = await Audio.requestPermissionsAsync();
+      if (!granted) {
+        onError('Aplikacja potrzebuje dostępu do mikrofonu.');
+        return;
+      }
 
-    await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-    const { recording: newRecording } = await Audio.Recording.createAsync(
-      Audio.RecordingOptionsPresets.HIGH_QUALITY
-    );
-    recordingRef.current = newRecording;
-    setState('recording');
+      if (recordingRef.current) {
+        try { await recordingRef.current.stopAndUnloadAsync(); } catch {}
+        recordingRef.current = null;
+      }
+
+      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
+      const { recording: newRecording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY
+      );
+      recordingRef.current = newRecording;
+      startedAtRef.current = Date.now();
+      setState('recording');
+    })();
+
+    startingPromiseRef.current = promise;
+    try { await promise; } finally { startingPromiseRef.current = null; }
   }, [onError]);
 
   const stop = useCallback(async () => {
+    if (startingPromiseRef.current) await startingPromiseRef.current;
+
     const current = recordingRef.current;
     if (!current) return;
+
+    if (Date.now() - startedAtRef.current < MIN_PRESS_MS) {
+      try { await current.stopAndUnloadAsync(); } catch {}
+      await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
+      recordingRef.current = null;
+      setState('idle');
+      return;
+    }
+
     setState('processing');
 
     try {
