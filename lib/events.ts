@@ -13,6 +13,8 @@ export interface BabyEvent {
   data: Record<string, unknown>;
   synced_at: string | null;
   device_id: string;
+  updated_at: string | null;
+  updated_raw_text: string | null;
 }
 
 type RawRow = Omit<BabyEvent, 'data'> & { data: string };
@@ -30,6 +32,8 @@ export function insertEvent(
     data,
     synced_at: null,
     device_id: getDeviceId(),
+    updated_at: null,
+    updated_raw_text: null,
   };
 
   getDb().runSync(
@@ -72,6 +76,27 @@ export function getEventsLast48h(): BabyEvent[] {
 
 export function deleteEvent(id: string): void {
   getDb().runSync(`DELETE FROM events WHERE id = ?`, id);
+}
+
+export function getEventById(id: string): BabyEvent | null {
+  const row = getDb().getFirstSync<RawRow>(`SELECT * FROM events WHERE id = ?`, id);
+  return row ? deserialize(row) : null;
+}
+
+export function updateEvent(
+  id: string,
+  category: EventCategory,
+  data: Record<string, unknown>,
+  rawText?: string
+): void {
+  getDb().runSync(
+    `UPDATE events SET category = ?, data = ?, updated_raw_text = ?, updated_at = ? WHERE id = ?`,
+    category,
+    JSON.stringify(data),
+    rawText ?? null,
+    new Date().toISOString(),
+    id
+  );
 }
 
 function deserialize(row: RawRow): BabyEvent {

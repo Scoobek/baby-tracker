@@ -12,19 +12,30 @@ function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
 }
 
+const BREAST_SIDE: Record<string, string> = {
+  left: 'pierś lewa',
+  right: 'pierś prawa',
+  both: 'obie piersi',
+};
+
 function formatDetails(event: BabyEvent): string {
   const d = event.data;
   switch (event.category) {
-    case 'feeding':
+    case 'feeding': {
+      const feedingType = d.breast_side
+        ? BREAST_SIDE[String(d.breast_side)] ?? String(d.breast_side)
+        : d.type === 'formula'
+          ? 'butelka z mlekiem modyfikowanym'
+          : 'butelka z mlekiem matki';
       return [
-        d.type === 'breast' ? 'pierś' : 'mieszanka',
         d.amount_ml ? `${d.amount_ml} ml` : null,
-        d.breast_side ? String(d.breast_side) : null,
+        feedingType,
       ].filter(Boolean).join(' · ');
+    }
     case 'pumping':
       return [
         d.amount_ml ? `${d.amount_ml} ml` : null,
-        d.breast_side ? String(d.breast_side) : null,
+        d.breast_side ? BREAST_SIDE[String(d.breast_side)] ?? String(d.breast_side) : null,
       ].filter(Boolean).join(' · ');
     case 'sleep':
       return d.action === 'start' ? 'zasnął' : 'obudził się';
@@ -35,10 +46,11 @@ function formatDetails(event: BabyEvent): string {
 
 interface Props {
   event: BabyEvent;
-  onDelete: (id: string) => void;
+  onDelete?: (id: string) => void;
+  onEdit?: (id: string) => void;
 }
 
-export default function EventCard({ event, onDelete }: Props) {
+export default function EventCard({ event, onDelete, onEdit }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.left}>
@@ -49,9 +61,18 @@ export default function EventCard({ event, onDelete }: Props) {
         <Text style={styles.details}>{formatDetails(event)}</Text>
         {event.raw_text ? <Text style={styles.raw}>{event.raw_text}</Text> : null}
       </View>
-      <TouchableOpacity onPress={() => onDelete(event.id)} style={styles.delete}>
-        <Text style={styles.deleteText}>✕</Text>
-      </TouchableOpacity>
+      <View style={styles.actions}>
+        {onEdit && (
+          <TouchableOpacity onPress={() => onEdit(event.id)} style={styles.actionBtn}>
+            <Text style={styles.editText}>✎</Text>
+          </TouchableOpacity>
+        )}
+        {onDelete && (
+          <TouchableOpacity onPress={() => onDelete(event.id)} style={styles.actionBtn}>
+            <Text style={styles.deleteText}>✕</Text>
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 }
@@ -98,8 +119,17 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontStyle: 'italic',
   },
-  delete: {
+  actions: {
+    flexDirection: 'column',
+    gap: 6,
+    alignItems: 'center',
+  },
+  actionBtn: {
     padding: 6,
+  },
+  editText: {
+    color: '#aaa',
+    fontSize: 18,
   },
   deleteText: {
     color: '#ccc',

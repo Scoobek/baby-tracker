@@ -3,16 +3,18 @@ import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system/legacy';
 
 import { parseVoiceNote } from '../lib/gemini';
-import { insertEvent } from '../lib/events';
+import { insertEvent, BabyEvent } from '../lib/events';
 
 type RecordingState = 'idle' | 'recording' | 'processing';
 
 interface UseRecordingOptions {
-  onSuccess: () => void;
+  onSuccess?: () => void;
   onError: (msg: string) => void;
+  /** When provided, skips insertEvent and hands the parsed result to the caller instead. */
+  onParsed?: (event: BabyEvent) => void;
 }
 
-export function useRecording({ onSuccess, onError }: UseRecordingOptions) {
+export function useRecording({ onSuccess, onError, onParsed }: UseRecordingOptions) {
   const [state, setState] = useState<RecordingState>('idle');
   const recordingRef = useRef<Audio.Recording | null>(null);
 
@@ -50,15 +52,31 @@ export function useRecording({ onSuccess, onError }: UseRecordingOptions) {
 
       const base64 = await FileSystem.readAsStringAsync(uri, { encoding: 'base64' });
       const parsed = await parseVoiceNote(base64, 'audio/m4a');
-      insertEvent(parsed.category, parsed.data, parsed.raw_text);
-      onSuccess();
+
+      if (onParsed) {
+        const previewEvent: BabyEvent = {
+          id: '__preview__',
+          timestamp: new Date().toISOString(),
+          category: parsed.category,
+          data: parsed.data,
+          raw_text: parsed.raw_text,
+          synced_at: null,
+          device_id: '',
+          updated_at: null,
+          updated_raw_text: null,
+        };
+        onParsed(previewEvent);
+      } else {
+        insertEvent(parsed.category, parsed.data, parsed.raw_text);
+        onSuccess?.();
+      }
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Nieznany błąd');
     } finally {
       recordingRef.current = null;
       setState('idle');
     }
-  }, [onSuccess, onError]);
+  }, [onSuccess, onError, onParsed]);
 
   return {
     recordingState: state,

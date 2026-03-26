@@ -7,5 +7,10 @@ export default function RootLayout() {
     initDb();
   }, []);
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="edit-event" options={{ presentation: 'modal' }} />
+    </Stack>
+  );
 }

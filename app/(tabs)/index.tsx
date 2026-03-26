@@ -3,7 +3,7 @@ import {
   View, Text, FlatList, TouchableOpacity,
   StyleSheet, ActivityIndicator, Alert, SafeAreaView,
 } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import { BabyEvent, getEventsToday, deleteEvent } from '../../lib/events';
 import EventCard from '../../components/EventCard';
@@ -14,6 +14,7 @@ import { useToast } from '../../hooks/useToast';
 export default function HomeScreen() {
   const [events, setEvents] = useState<BabyEvent[]>([]);
   const toast = useToast();
+  const router = useRouter();
 
   const loadEvents = useCallback(() => setEvents(getEventsToday()), []);
 
@@ -23,6 +24,10 @@ export default function HomeScreen() {
     onSuccess: loadEvents,
     onError: toast.show,
   });
+
+  function handleEdit(id: string) {
+    router.push(`/edit-event?id=${id}`);
+  }
 
   function handleDelete(id: string) {
     Alert.alert('Usuń zdarzenie', 'Na pewno?', [
@@ -45,7 +50,7 @@ export default function HomeScreen() {
       <FlatList
         data={events}
         keyExtractor={e => e.id}
-        renderItem={({ item }) => <EventCard event={item} onDelete={handleDelete} />}
+        renderItem={({ item }) => <EventCard event={item} onEdit={handleEdit} onDelete={handleDelete} />}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           <Text style={styles.empty}>Brak zdarzeń dziś{'\n'}Przytrzymaj mikrofon aby dodać</Text>
