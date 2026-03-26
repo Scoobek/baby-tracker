@@ -4,67 +4,25 @@ import {
   StyleSheet, ActivityIndicator, Alert, SafeAreaView,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { Audio } from 'expo-av';
-import * as FileSystem from 'expo-file-system/legacy';
 
 import { BabyEvent, getEventsToday, deleteEvent } from '../../lib/events';
-import { parseVoiceNote } from '../../lib/gemini';
-import { insertEvent } from '../../lib/events';
 import EventCard from '../../components/EventCard';
-
-type RecordingState = 'idle' | 'recording' | 'processing';
+import Toast from '../../components/Toast';
+import { useRecording } from '../../hooks/useRecording';
+import { useToast } from '../../hooks/useToast';
 
 export default function HomeScreen() {
   const [events, setEvents] = useState<BabyEvent[]>([]);
-  const [recordingState, setRecordingState] = useState<RecordingState>('idle');
-  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const toast = useToast();
 
-  const loadEvents = useCallback(() => {
-    setEvents(getEventsToday());
-  }, []);
+  const loadEvents = useCallback(() => setEvents(getEventsToday()), []);
 
   useFocusEffect(loadEvents);
 
-  async function startRecording() {
-    const { granted } = await Audio.requestPermissionsAsync();
-    if (!granted) {
-      Alert.alert('Brak uprawnień', 'Aplikacja potrzebuje dostępu do mikrofonu.');
-      return;
-    }
-
-    await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-    const { recording } = await Audio.Recording.createAsync(
-      Audio.RecordingOptionsPresets.HIGH_QUALITY
-    );
-    setRecording(recording);
-    setRecordingState('recording');
-  }
-
-  async function stopAndProcess() {
-    if (!recording) return;
-    setRecordingState('processing');
-
-    try {
-      await recording.stopAndUnloadAsync();
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
-
-      const uri = recording.getURI();
-      if (!uri) throw new Error('Brak URI nagrania');
-
-      const base64 = await FileSystem.readAsStringAsync(uri, {
-        encoding: 'base64',
-      });
-
-      const parsed = await parseVoiceNote(base64, 'audio/m4a');
-      insertEvent(parsed.category, parsed.data, parsed.raw_text);
-      loadEvents();
-    } catch (err) {
-      Alert.alert('Błąd', err instanceof Error ? err.message : 'Nieznany błąd');
-    } finally {
-      setRecording(null);
-      setRecordingState('idle');
-    }
-  }
+  const { isRecording, isProcessing, start, stop } = useRecording({
+    onSuccess: loadEvents,
+    onError: toast.show,
+  });
 
   function handleDelete(id: string) {
     Alert.alert('Usuń zdarzenie', 'Na pewno?', [
@@ -78,9 +36,6 @@ export default function HomeScreen() {
     ]);
   }
 
-  const isRecording = recordingState === 'recording';
-  const isProcessing = recordingState === 'processing';
-
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.header}>
@@ -93,22 +48,26 @@ export default function HomeScreen() {
         renderItem={({ item }) => <EventCard event={item} onDelete={handleDelete} />}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          <Text style={styles.empty}>Brak zdarzeń dziś{'\n'}Naciśnij mikrofon aby dodać</Text>
+          <Text style={styles.empty}>Brak zdarzeń dziś{'\n'}Przytrzymaj mikrofon aby dodać</Text>
         }
       />
+
+      <Toast message={toast.message} />
 
       <View style={styles.footer}>
         <TouchableOpacity
           style={[styles.recordButton, isRecording && styles.recordButtonActive]}
-          onPress={isRecording ? stopAndProcess : startRecording}
+          onPressIn={start}
+          onPressOut={stop}
           disabled={isProcessing}
+          activeOpacity={0.8}
         >
           {isProcessing
             ? <ActivityIndicator color="#fff" />
-            : <Text style={styles.recordIcon}>{isRecording ? '⏹' : '🎙'}</Text>
+            : <Text style={styles.recordIcon}>🎙</Text>
           }
         </TouchableOpacity>
-        {isRecording && <Text style={styles.recordingLabel}>Nagrywanie... naciśnij aby zatrzymać</Text>}
+        {isRecording && <Text style={styles.recordingLabel}>Nagrywanie... puść aby zatrzymać</Text>}
         {isProcessing && <Text style={styles.recordingLabel}>Przetwarzanie...</Text>}
       </View>
     </SafeAreaView>
@@ -116,10 +75,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
+  container: { flex: 1, backgroundColor: '#f5f5f5' },
   header: {
     fontSize: 18,
     fontWeight: '700',
@@ -128,10 +84,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     textTransform: 'capitalize',
   },
-  list: {
-    padding: 16,
-    paddingTop: 8,
-  },
+  list: { padding: 16, paddingTop: 8 },
   empty: {
     textAlign: 'center',
     color: '#aaa',
@@ -158,14 +111,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
   },
-  recordButtonActive: {
-    backgroundColor: '#E24A4A',
-  },
-  recordIcon: {
-    fontSize: 30,
-  },
-  recordingLabel: {
-    fontSize: 12,
-    color: '#888',
-  },
+  recordButtonActive: { backgroundColor: '#E24A4A' },
+  recordIcon: { fontSize: 30 },
+  recordingLabel: { fontSize: 12, color: '#888' },
 });
