@@ -64,6 +64,8 @@ Możliwe kategorie i ich pola:
 - feeding: { type: "breast" | "formula", amount_ml?: number, breast_side?: "left" | "right" | "both" }
 - pumping: { amount_ml: number, breast_side?: "left" | "right" | "both" }
 - sleep: { action: "start" | "end" }
+  Przykłady action="start": "zasnął", "śpi", "zasypia", "położyłam spać", "idzie spać"
+  Przykłady action="end": "wstał", "obudził się", "nie śpi", "wstała", "obudziła się", "wstaje", "zbudził się"
 - diaper: { type: "pee" | "poop" | "both" }
 Odpowiadasz TYLKO czystym JSON: { "category": "...", "raw_text": "transkrypcja", "data": { ... } }`,
       }],
