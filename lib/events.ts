@@ -1,5 +1,4 @@
-import 'react-native-get-random-values';
-import { v4 as uuidv4 } from 'uuid';
+import * as Crypto from 'expo-crypto';
 import { getDb } from './db';
 import { getDeviceId } from './device';
 
@@ -34,7 +33,7 @@ export function insertEvent(
   rawText?: string
 ): BabyEvent {
   const event: BabyEvent = {
-    id: uuidv4(),
+    id: Crypto.randomUUID(),
     timestamp: new Date().toISOString(),
     category,
     raw_text: rawText ?? null,
@@ -105,6 +104,66 @@ export function updateEvent(
     rawText ?? null,
     new Date().toISOString(),
     id
+  );
+}
+
+export function getUnsyncedEvents(): BabyEvent[] {
+  const rows = getDb().getAllSync<RawRow>(
+    `SELECT * FROM events WHERE synced_at IS NULL OR updated_at > synced_at`
+  );
+  return rows.map(deserialize);
+}
+
+export function markEventsSynced(ids: string[]): void {
+  if (ids.length === 0) return;
+  const now = new Date().toISOString();
+  const placeholders = ids.map(() => '?').join(', ');
+  getDb().runSync(
+    `UPDATE events SET synced_at = ? WHERE id IN (${placeholders})`,
+    now,
+    ...ids
+  );
+}
+
+export function upsertEventFromServer(event: BabyEvent): void {
+  getDb().runSync(
+    `INSERT INTO events (id, timestamp, category, raw_text, data, synced_at, device_id, updated_at, updated_raw_text)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       category         = excluded.category,
+       raw_text         = excluded.raw_text,
+       data             = excluded.data,
+       updated_at       = excluded.updated_at,
+       updated_raw_text = excluded.updated_raw_text,
+       device_id        = excluded.device_id,
+       synced_at        = ?
+     WHERE excluded.updated_at > events.updated_at
+        OR (excluded.updated_at IS NULL AND events.updated_at IS NULL)`,
+    event.id,
+    event.timestamp,
+    event.category,
+    event.raw_text,
+    JSON.stringify(event.data),
+    new Date().toISOString(),
+    event.device_id,
+    event.updated_at,
+    event.updated_raw_text,
+    new Date().toISOString()
+  );
+}
+
+export function getLastSyncAt(): string | null {
+  const row = getDb().getFirstSync<{ value: string }>(
+    `SELECT value FROM meta WHERE key = 'last_sync_at'`
+  );
+  return row?.value ?? null;
+}
+
+export function setLastSyncAt(iso: string): void {
+  getDb().runSync(
+    `INSERT INTO meta (key, value) VALUES ('last_sync_at', ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    iso
   );
 }
 
