@@ -17,3 +17,4 @@ yarn-error.*
 .env*.local
 ios/
 android/
+HANDOFF_dla_claude_cli.md
