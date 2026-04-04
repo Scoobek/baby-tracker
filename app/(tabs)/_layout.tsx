@@ -1,9 +1,12 @@
 import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
+import SyncIndicator from '../../components/SyncIndicator';
+
+const renderSyncIndicator = () => <SyncIndicator />;
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs screenOptions={{ headerShown: true, headerRight: renderSyncIndicator }}>
       <Tabs.Screen
         name="index"
         options={{
