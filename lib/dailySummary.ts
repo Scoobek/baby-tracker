@@ -1,4 +1,4 @@
-import { BabyEvent } from './events';
+import { BabyEvent, BreastSide, DiaperType, SleepAction } from './events';
 
 export interface DailySummary {
   feedingCount: number;
@@ -29,33 +29,47 @@ export function computeSummary(events: BabyEvent[]): DailySummary {
   let sleepStart: Date | null = null;
 
   for (const e of [...events].reverse()) {
-    if (e.category === 'feeding') {
-      summary.feedingCount++;
-      summary.feedingTotalMl += Number(e.data.amount_ml ?? 0);
-    } else if (e.category === 'pumping') {
-      const ml = Number(e.data.amount_ml ?? 0);
-      summary.pumpingTotalMl += ml;
-      if (e.data.breast_side === 'left') summary.pumpingLeftMl += ml;
-      else if (e.data.breast_side === 'right') summary.pumpingRightMl += ml;
-      else if (e.data.breast_side === 'both') {
-        summary.pumpingLeftMl += ml / 2;
-        summary.pumpingRightMl += ml / 2;
+    switch (e.category) {
+      case 'feeding':
+        summary.feedingCount++;
+        summary.feedingTotalMl += Number(e.data.amount_ml ?? 0);
+        break;
+
+      case 'pumping': {
+        const ml = Number(e.data.amount_ml ?? 0);
+        summary.pumpingTotalMl += ml;
+        if (e.data.breast_side === BreastSide.Left) summary.pumpingLeftMl += ml;
+        else if (e.data.breast_side === BreastSide.Right) summary.pumpingRightMl += ml;
+        else if (e.data.breast_side === BreastSide.Both) {
+          summary.pumpingLeftMl += ml / 2;
+          summary.pumpingRightMl += ml / 2;
+        }
+        break;
       }
-    } else if (e.category === 'sleep') {
-      if (e.data.action === 'start') {
-        sleepStart = new Date(e.timestamp);
-      } else if (e.data.action === 'end' && sleepStart) {
-        summary.sleepMinutes += Math.round(
-          (new Date(e.timestamp).getTime() - sleepStart.getTime()) / 60000
-        );
-        sleepStart = null;
-      }
-    } else if (e.category === 'diaper') {
-      if (e.data.type === 'pee') summary.diaperPee++;
-      else if (e.data.type === 'poop') summary.diaperPoop++;
-      else { summary.diaperPee++; summary.diaperPoop++; }
-    } else if (e.category === 'vitamin_d3') {
-      summary.vitaminD3Count++;
+
+      case 'sleep':
+        if (e.data.action === SleepAction.Start) {
+          sleepStart = new Date(e.timestamp);
+        } else if (e.data.action === SleepAction.End && sleepStart) {
+          summary.sleepMinutes += Math.round(
+            (new Date(e.timestamp).getTime() - sleepStart.getTime()) / 60000
+          );
+          sleepStart = null;
+        }
+        break;
+
+      case 'diaper':
+        if (e.data.type === DiaperType.Pee) summary.diaperPee++;
+        else if (e.data.type === DiaperType.Poop) summary.diaperPoop++;
+        else {
+          summary.diaperPee++;
+          summary.diaperPoop++;
+        }
+        break;
+
+      case 'vitamin_d3':
+        summary.vitaminD3Count++;
+        break;
     }
   }
 

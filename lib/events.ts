@@ -5,6 +5,15 @@ import { getDeviceId } from './device';
 
 export type EventCategory = 'feeding' | 'pumping' | 'sleep' | 'diaper' | 'vitamin_d3';
 
+export const BreastSide = { Left: 'left', Right: 'right', Both: 'both' } as const;
+export type BreastSide = typeof BreastSide[keyof typeof BreastSide];
+
+export const SleepAction = { Start: 'start', End: 'end' } as const;
+export type SleepAction = typeof SleepAction[keyof typeof SleepAction];
+
+export const DiaperType = { Pee: 'pee', Poop: 'poop', Both: 'both' } as const;
+export type DiaperType = typeof DiaperType[keyof typeof DiaperType];
+
 export interface BabyEvent {
   id: string;
   timestamp: string;
