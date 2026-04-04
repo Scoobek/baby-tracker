@@ -1,5 +1,4 @@
-import 'react-native-get-random-values';
-import { v4 as uuidv4 } from 'uuid';
+import * as Crypto from 'expo-crypto';
 import { getDb } from './db';
 
 let _deviceId: string | null = null;
@@ -17,7 +16,7 @@ export function getDeviceId(): string {
     return _deviceId;
   }
 
-  const newId = uuidv4();
+  const newId = Crypto.randomUUID();
   db.runSync(`INSERT INTO meta (key, value) VALUES ('device_id', ?)`, newId);
   _deviceId = newId;
   return newId;
