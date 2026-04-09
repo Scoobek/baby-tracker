@@ -1,8 +1,10 @@
-import { Text, StyleSheet, ScrollView, SafeAreaView } from 'react-native';
+import { Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import StatCard from '../../components/StatCard';
 import { useDailySummary } from '../../hooks/useDailySummary';
 import { formatSleep } from '../../lib/dailySummary';
+import { formatDayHeader } from '../../lib/dateUtils';
 
 export default function StatsScreen() {
   const s = useDailySummary();
@@ -10,7 +12,7 @@ export default function StatsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.header}>
-        {new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })}
+        {formatDayHeader(new Date())}
       </Text>
       <ScrollView contentContainerStyle={styles.grid}>
         <StatCard
