@@ -35,4 +35,6 @@ export function initDb(): void {
     db.execSync(`ALTER TABLE events ADD COLUMN updated_at TEXT`);
   if (!cols.includes('updated_raw_text'))
     db.execSync(`ALTER TABLE events ADD COLUMN updated_raw_text TEXT`);
+  if (!cols.includes('deleted_at'))
+    db.execSync(`ALTER TABLE events ADD COLUMN deleted_at TEXT`);
 }
