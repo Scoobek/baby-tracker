@@ -43,7 +43,7 @@ function SyncProvider({ children }: { children: React.ReactNode }) {
             }
         );
 
-        const interval = setInterval(sync, 5_000);
+        const interval = setInterval(sync, 30_000);
 
         return () => {
             sub.remove();
