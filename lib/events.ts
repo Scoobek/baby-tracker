@@ -1,6 +1,5 @@
-import * as Crypto from "expo-crypto";
-import { getDb } from "./db";
-import { getDeviceId } from "./device";
+import { getDb } from './db';
+import { getDeviceId } from './device';
 
 export type EventCategory =
     | "feeding"
@@ -44,7 +43,7 @@ export function insertEvent(
 ): BabyEvent {
     const now = new Date().toISOString();
     const event: BabyEvent = {
-        id: Crypto.randomUUID(),
+        id: crypto.randomUUID(),
         timestamp: now,
         category,
         raw_text: rawText ?? null,

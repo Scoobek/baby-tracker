@@ -1,4 +1,3 @@
-import * as Crypto from 'expo-crypto';
 import { getDb } from './db';
 
 let _deviceId: string | null = null;
@@ -16,7 +15,7 @@ export function getDeviceId(): string {
     return _deviceId;
   }
 
-  const newId = Crypto.randomUUID();
+  const newId = crypto.randomUUID();
   db.runSync(`INSERT INTO meta (key, value) VALUES ('device_id', ?)`, newId);
   _deviceId = newId;
   return newId;
