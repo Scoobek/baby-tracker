@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from 'uuid';
 import { getDb } from './db';
 import { getDeviceId } from './device';
 
@@ -43,7 +44,7 @@ export function insertEvent(
 ): BabyEvent {
     const now = new Date().toISOString();
     const event: BabyEvent = {
-        id: crypto.randomUUID(),
+        id: uuidv4(),
         timestamp: now,
         category,
         raw_text: rawText ?? null,

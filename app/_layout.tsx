@@ -1,3 +1,4 @@
+import 'react-native-get-random-values';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, AppStateStatus } from "react-native";
 import { Stack } from "expo-router";
@@ -59,9 +60,7 @@ function SyncProvider({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
-    useEffect(() => {
-        initDb();
-    }, []);
+    initDb();
 
     return (
         <SyncProvider>

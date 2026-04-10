@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from 'uuid';
 import { getDb } from './db';
 
 let _deviceId: string | null = null;
@@ -15,7 +16,7 @@ export function getDeviceId(): string {
     return _deviceId;
   }
 
-  const newId = crypto.randomUUID();
+  const newId = uuidv4();
   db.runSync(`INSERT INTO meta (key, value) VALUES ('device_id', ?)`, newId);
   _deviceId = newId;
   return newId;
