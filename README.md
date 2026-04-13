@@ -1,5 +1,7 @@
 # BabyTracker
 
+> **Platform:** Android
+
 A private mobile app for tracking infant care. Record voice notes — the app transcribes and categorizes them automatically using AI, then stores everything locally in SQLite with optional sync to a home server.
 
 Built for two users (parents) with a shared server for data sync.
